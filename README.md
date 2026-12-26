@@ -18,11 +18,11 @@ On Windows run `build:static` from Git Bash.
 2. Confirm the company name. This site says "Dialectic", as in the brief and logo file. The portal says "Dilectix".
 3. Add a privacy notice if you collect enquiries.
 
-## Putting it on Netlify
+## Putting it online
 
-1. Put this folder in a GitHub repository, then in Netlify choose "Add new project" and pick it. `netlify.toml` has the build settings.
-2. In Netlify, add the environment variables `RESEND_API_KEY`, `CONTACT_FROM` and `CONTACT_TO`. `CONTACT_FROM` must be on a domain verified in Resend.
-3. Add your domain in Netlify, set `PUBLIC_SITE_URL` to it (for example https://www.example.com), and deploy again.
+The site builds by itself on Vercel or Netlify when the GitHub repository changes. Keep the default settings.
+
+In the project's environment variables add `RESEND_API_KEY`, `CONTACT_FROM` and `CONTACT_TO` so the contact form can send. `CONTACT_FROM` must be on a domain verified in Resend. After adding your own domain, set `PUBLIC_SITE_URL` to it (for example https://www.example.com). Then deploy again.
 
 ## Changing things
 
