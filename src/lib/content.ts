@@ -2,14 +2,33 @@
 export const company = {
   name: "Dialectic Technology",
   legalName: "Dialectic Technology Pvt. Ltd.",
-  description: "Dialectic Technology designs and builds business software in Nepal, including a portfolio management system for investment firms.",
+  description: "Dialectic Technology designs and builds business software in Nepal, including a portfolio management system for investment firms and Folio for travel agencies.",
 };
 
-export const nav = [["work", "What we do"], ["product", "Portfolio management"], ["about", "About"]] as const;
+export const nav = [["products", "Products"], ["work", "What we do"], ["about", "About"]] as const;
 
-/** What the company does. Add a line here, or a section of its own, for each further product. */
+/** Each product: where its section is, its name, who it is for, and what it does. */
+export const products = [
+  ["product", "Portfolio management system", "For investment firms", "Client files, broker bills, valuations, fees and statements in one place."],
+  ["folio", "Folio", "For travel agencies", "Outreach emails and a clear record of who has paid, what is due and what is at risk."],
+] as const;
+
+export const folio = [
+  ["Outreach emails", "Write to possible new customers from the same system that keeps your bookings."],
+  ["Payments on both sides", "What each client has paid you, and what your agency has paid out for their trip."],
+  ["Dues and risk", "See who still owes money, and which bookings could leave the agency out of pocket."],
+] as const;
+
+/** Worked example, not real records. Price = client paid + still due. */
+export const bookings = [
+  { cells: ["Pokhara, 4 people", "185,000", "142,000", "0", "Settled"], state: "good" },
+  { cells: ["Bangkok, 2 people", "120,000", "95,000", "120,000", "Payment due"], state: "wait", mark: 3 },
+  { cells: ["Dubai, 3 people", "60,000", "210,000", "250,000", "At risk"], state: "bad", mark: 2 },
+] as const;
+
+/** What the company does besides its own products. */
 export const work = [
-  ["Our own products", "Ready systems that we build and keep improving. The portfolio management system below is one of them."],
+  ["Our own products", "Ready systems that we build and keep improving, such as the portfolio management system and Folio."],
   ["Software to your requirements", "Tell us how your work is done today. We build the system around it."],
   ["Changes after launch", "Your needs will change. We make those changes quickly, and carefully."],
 ] as const;
@@ -40,10 +59,12 @@ export const features = [
 
 /** A worked example, not real records. */
 export const checks = [
-  { trade: "Buy 100 NABIL", broker: "100 shares", bank: "Paid", demat: "100 shares", ok: true },
-  { trade: "Buy 50 NTC", broker: "50 shares", bank: "Paid", demat: "50 shares", ok: true },
-  { trade: "Buy 100 HDL", broker: "100 shares", bank: "Paid", demat: "10 shares", ok: false },
+  { cells: ["Buy 100 NABIL", "100 shares", "Paid", "100 shares", "Matched"], state: "good" },
+  { cells: ["Buy 50 NTC", "50 shares", "Paid", "50 shares", "Matched"], state: "good" },
+  { cells: ["Buy 100 HDL", "100 shares", "Paid", "10 shares", "Waiting for a person"], state: "bad", mark: 3 },
 ] as const;
+
+export const people = [["Adarsha Regmi", "Chief Technology Officer"]] as const;
 
 export const security = [
   ["Firms are kept apart", "Each firm's records are separated in the database itself, not only on the screen."],
@@ -54,4 +75,4 @@ export const security = [
   ["Closed periods stay closed", "Once a period is locked, reopening it needs a request and an approval."],
 ] as const;
 
-export const topics = ["Portfolio management system", "Another of your products", "New software for my company", "Something else"] as const;
+export const topics = ["Portfolio management system", "Folio for travel agencies", "New software for my company", "Something else"] as const;

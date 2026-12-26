@@ -1,0 +1,40 @@
+---
+interface Row { cells: readonly string[]; state: "good" | "wait" | "bad"; mark?: number }
+interface Props { caption: string; columns: readonly string[]; rows: readonly Row[]; numbers?: boolean }
+const { caption, columns, rows, numbers = false } = Astro.props;
+const last = columns.length - 1;
+---
+<table class:list={{ numbers }}>
+  <caption>{caption}</caption>
+  <thead><tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr>
+        <th scope="row">{r.cells[0]}</th>
+        {r.cells.slice(1).map((c, i) => <td data-l={columns[i + 1]} class:list={[(i + 1 === last || i + 1 === r.mark) && r.state, { end: i + 1 === last }]}>{c}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { padding-bottom: 16px; font-size: 15px; text-align: left; color: var(--soft); }
+  th, td { padding: 15px 18px 15px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  thead th { padding-top: 0; font-size: 15px; color: var(--soft); }
+  tbody th { font-weight: 550; }
+  .good { color: var(--teal); font-weight: 550; }
+  .wait { color: #8a5300; font-weight: 550; }
+  .bad { color: #b42318; font-weight: 550; }
+  tr > :last-child { padding-right: 0; }
+  @media (min-width: 681px) {
+    .numbers :is(th, td):not(:first-child, :last-child) { text-align: right; padding-right: 32px; }
+  }
+  @media (max-width: 680px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, caption, tbody, tr, th[scope="row"], td { display: block; }
+    tr { padding-block: 14px; border-bottom: 1px solid var(--line); }
+    tbody th, td { padding: 4px 0; border: 0; }
+    td { display: flex; justify-content: space-between; gap: 16px; }
+    td::before { content: attr(data-l); color: var(--soft); font-weight: 400; }
+  }
+</style>

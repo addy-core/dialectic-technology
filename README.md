@@ -28,7 +28,7 @@ In the project's environment variables add `RESEND_API_KEY`, `CONTACT_FROM` and 
 
 - Words: `src/lib/content.ts` and `src/pages/index.astro`
 - Colours: the top of `src/styles.css`
-- Your products: `work` in `src/lib/content.ts` lists what the company does
+- Your products and people: `products`, `folio` and `people` in `src/lib/content.ts`
 - Product pictures: `public/screens/` (real screens, sample data)
 - 3D model: `src/scene/hero.ts`. After changing it: `npm run build:static && node scripts/still.mjs`, then build again.
 

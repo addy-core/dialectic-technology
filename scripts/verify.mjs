@@ -31,7 +31,7 @@ const base = "http://127.0.0.1:4320/";
   ok("first Tab reaches the skip link", (await p.evaluate(() => document.activeElement.textContent)) === "Skip to content");
   await p.keyboard.press("Enter");
   ok("skip link moves focus to main", (await p.evaluate(() => document.activeElement.id)) === "main");
-  ok("one h1, a heading per section", (await p.locator("h1").count()) === 1 && (await p.locator("main h2").count()) === 7);
+  ok("one h1, a heading per section", (await p.locator("h1").count()) === 1 && (await p.locator("main h2").count()) === 9);
   await p.focus("#tab-files"); await p.keyboard.press("ArrowRight");
   ok("arrow keys move between screens", (await p.evaluate(() => document.activeElement.id)) === "tab-bonus" && await p.locator("#panel-bonus").isVisible() && !(await p.locator("#panel-files").isVisible()));
   await p.click("#contact button[type=submit]");
