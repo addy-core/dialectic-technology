@@ -1,0 +1,77 @@
+---
+import { topics } from "../lib/content";
+import { limits } from "../lib/enquiry";
+---
+<form id="enquiry" method="post" action="/api/contact" novalidate aria-label="Contact form">
+  <p><label for="enquiry-name">Name</label><input id="enquiry-name" name="name" autocomplete="name" maxlength={limits.name} required /></p>
+  <p><label for="enquiry-email">Email</label><input id="enquiry-email" name="email" type="email" autocomplete="email" maxlength={limits.email} required /></p>
+  <p><label for="enquiry-firm">Company (optional)</label><input id="enquiry-firm" name="firm" autocomplete="organization" maxlength={limits.firm} /></p>
+  <p><label for="enquiry-topic">About</label><select id="enquiry-topic" name="topic">{topics.map((t) => <option>{t}</option>)}</select></p>
+  <p class="full"><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" rows="5" maxlength={limits.message} required></textarea></p>
+  <div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" id="enquiry-website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="full end"><button class="btn" type="submit">Send</button><p id="enquiry-result" role="status"></p></div>
+  <noscript><p class="full">This form needs JavaScript to send.</p></noscript>
+</form>
+<script>
+  import { validate, type Enquiry } from "../lib/enquiry";
+  const form = document.querySelector<HTMLFormElement>("#enquiry")!;
+  const result = document.getElementById("enquiry-result")!;
+  let busy = false;
+
+  const mark = (name: string, text?: string) => {
+    const field = form.elements.namedItem(name) as HTMLElement | null;
+    document.getElementById(`enquiry-${name}-error`)?.remove();
+    field?.removeAttribute("aria-invalid");
+    field?.removeAttribute("aria-describedby");
+    if (!text || !field) return;
+    const note = Object.assign(document.createElement("span"), { id: `enquiry-${name}-error`, className: "error", textContent: text });
+    field.after(note);
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", note.id);
+  };
+  form.addEventListener("input", (e) => mark((e.target as HTMLInputElement).name));
+
+  const showErrors = (errors: Record<string, string | undefined>, names: string[]) => {
+    for (const n of names) mark(n, errors[n]);
+    const first = names.find((n) => errors[n]);
+    if (first) (form.elements.namedItem(first) as HTMLElement).focus();
+    return first !== undefined;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    result.textContent = "";
+    const fields = Object.fromEntries(new FormData(form));
+    const { value, errors } = validate(fields);
+    const names = Object.keys(value) as Array<keyof Enquiry>;
+    if (showErrors(errors, names)) return;
+    const notConnected = "Not sent. This copy of the site has no mailbox connected yet. Your message is still in the form.";
+    if (!__CAN_SEND__) { result.textContent = notConnected; return; }
+    busy = true;
+    result.textContent = "Sending";
+    try {
+      const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...value, website: fields["website"] }) });
+      if (r.ok) { form.reset(); result.textContent = "Sent. We will reply by email."; }
+      else if (r.status === 422) { result.textContent = ""; showErrors(((await r.json()) as { errors: Record<string, string> }).errors, names); }
+      else result.textContent = r.status === 429 ? "Too many messages from this connection. Try again in ten minutes." : r.status === 503 ? notConnected : "Not sent. Try again in a moment.";
+    } catch {
+      result.textContent = "Not sent. Check your connection and try again.";
+    } finally {
+      busy = false;
+    }
+  });
+</script>
+<style is:global>
+  #enquiry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+  #enquiry p { margin: 0; }
+  #enquiry .full { grid-column: 1 / -1; }
+  #enquiry label { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 550; }
+  #enquiry :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 10px 13px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #8494a3; border-radius: 6px; }
+  #enquiry :is(input, select, textarea):focus { outline: 2px solid var(--navy); outline-offset: -1px; }
+  #enquiry [aria-invalid] { border-color: #b42318; }
+  #enquiry .error { display: block; margin-top: 6px; color: #a3190f; }
+  #enquiry .end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  #enquiry .trap { position: absolute; left: -9999px; }
+  @media (max-width: 640px) { #enquiry { grid-template-columns: minmax(0, 1fr); } }
+</style>

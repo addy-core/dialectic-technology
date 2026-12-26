@@ -1,0 +1,32 @@
+{
+  "name": "dialectic-website",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:static": "STATIC=1 astro build --outDir out",
+    "start": "node dist/server/entry.mjs",
+    "check": "astro check",
+    "test": "node scripts/verify.mjs"
+  },
+  "overrides": {
+    "css-what": "latest",
+    "domutils": "latest"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.3.0",
+    "@astrojs/node": "^11.2.2",
+    "@fontsource-variable/geist": "^6.0.0",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright": "^1.65.1",
+    "typescript": "^5.9.3"
+  }
+}

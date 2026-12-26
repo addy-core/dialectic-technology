@@ -1,0 +1,67 @@
+---
+import { screens } from "../lib/content";
+---
+<div class="screens">
+  <div class="tabs" role="tablist" aria-label="Product screens" aria-orientation="vertical">
+    {screens.map((s, i) => (
+      <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+        <strong>{s.title}</strong><span>{s.text}</span>
+      </button>
+    ))}
+  </div>
+  <div class="stage">
+    {screens.map((s, i) => (
+      <div class:list={["panel", { wide: s.wide }]} role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} tabindex="0" hidden={i !== 0}>
+        <img src={`/screens/${s.image}.webp`} alt={s.alt} width={s.width} height={s.height} loading="lazy" />
+      </div>
+    ))}
+  </div>
+</div>
+<p class="note">Screens from the product, with sample data.</p>
+<noscript><style>.panel[hidden]{display:block!important}</style></noscript>
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+  const show = (tab: HTMLButtonElement, focus = false) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls") ?? "")!.hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => show(tab));
+    tab.addEventListener("keydown", (e) => {
+      const n = tabs.length, after = (i + 1) % n, before = (i + n - 1) % n;
+      const next = { ArrowDown: after, ArrowRight: after, ArrowUp: before, ArrowLeft: before, Home: 0, End: n - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      show(tabs[next]!, true);
+    });
+  });
+</script>
+<style>
+  .screens { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 0 56px; margin-top: 40px; }
+  .tabs { display: grid; align-content: start; border-top: 1px solid var(--line); }
+  .tabs button { display: grid; gap: 5px; padding: 19px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--soft); cursor: pointer; }
+  .tabs strong { font-size: 19px; font-weight: 550; letter-spacing: -0.015em; line-height: 1.35; }
+  .tabs span { font-size: 16px; line-height: 1.5; }
+  .tabs button:hover strong { color: var(--ink); }
+  .tabs button[aria-selected="true"] { border-bottom-color: var(--navy); box-shadow: 0 1px 0 var(--navy); }
+  .tabs button[aria-selected="true"] strong { color: var(--navy); }
+  .tabs button[aria-selected="true"] span { color: var(--ink); }
+  .stage { display: grid; min-height: 560px; border-radius: 10px; background: #e9eef2; overflow: hidden; }
+  .panel { display: grid; place-items: center; padding: 36px; }
+  .panel[hidden] { display: none; }
+  .panel img { max-height: 600px; width: auto; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgb(16 42 67 / 0.09), 0 18px 44px -14px rgb(16 42 67 / 0.32); }
+  .wide { overflow-x: auto; }
+  .wide img { max-height: none; width: 100%; }
+  .note { margin-top: 14px; font-size: 15px; color: var(--soft); }
+  @media (max-width: 900px) {
+    .screens { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .stage { order: -1; min-height: 0; }
+    .panel { padding: 18px; }
+  }
+  @media (max-width: 620px) { .wide { place-items: start; } .wide img { width: 640px; max-width: none; } }
+</style>

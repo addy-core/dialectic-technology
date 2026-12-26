@@ -1,0 +1,185 @@
+---
+import "../styles.css";
+import Checks from "../components/Checks.astro";
+import Contact from "../components/Contact.astro";
+import Hero3D from "../components/Hero3D.astro";
+import Logo from "../components/Logo.astro";
+import Screens from "../components/Screens.astro";
+import { company, features, nav, security, work } from "../lib/content";
+
+const title = `${company.name}: business software in Nepal`;
+const url = Astro.site?.href;
+const data = { "@context": "https://schema.org", "@type": "Organization", name: company.legalName, description: company.description, ...(url ? { url } : {}) };
+const links = [...nav, ["contact", "Contact"]] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={company.description} />
+    <meta name="theme-color" content="#0a1c2e" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={company.description} />
+    <meta property="og:type" content="website" />
+    {url && <link rel="canonical" href={url} />}
+    {url && <meta property="og:image" content={new URL("/screens/app.webp", url).href} />}
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  </head>
+  <body>
+    <a class="btn skip" href="#main">Skip to content</a>
+    <header class="dark">
+      <div class="wrap bar">
+        <a class="logo" href="#top"><Logo /></a>
+        <nav class="wide-nav" aria-label="Main">
+          {nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+          <a class="btn line" href="#contact">Contact</a>
+        </nav>
+        <details class="menu">
+          <summary>Menu</summary>
+          <nav aria-label="Menu">{links.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="top" class="hero dark">
+        <div class="wrap">
+          <div class="lead">
+            <h1>Business software, designed and built in Nepal</h1>
+            <p>We build the systems that companies work in every day, from portfolio management to software made for your own requirements.</p>
+            <div class="buttons"><a class="btn" href="#contact">Contact us</a><a class="btn line" href="#work">See what we do</a></div>
+          </div>
+          <div class="model"><Hero3D /></div>
+        </div>
+      </section>
+
+      <section id="work" class="wrap block">
+        <h2>What we do</h2>
+        <dl class="grid three">{work.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      </section>
+
+      <section id="product" class="mist">
+       <div class="wrap block">
+        <h2>Portfolio management system</h2>
+        <p class="intro long">For firms that manage other people's investments. Client files, broker bills, valuations, fees and statements in one place, with a second person approving what matters.</p>
+        <Screens />
+       </div>
+      </section>
+
+      <section>
+        <div class="wrap block">
+          <h2>What the portfolio system covers</h2>
+          <dl class="grid">{features.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section class="mist"><div class="wrap block split">
+        <div>
+          <h2>Three records of every trade, compared</h2>
+          <p class="intro">If the broker, the bank and the demat account agree, the trade is matched. If one differs, it is held until someone resolves it.</p>
+        </div>
+        <Checks />
+      </div></section>
+
+      <section id="security" class="dark deep">
+        <div class="wrap block">
+          <h2>Security and control in the portfolio system</h2>
+          <dl class="grid">{security.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section id="about" class="wrap block split">
+        <h2>About {company.name}</h2>
+        <div class="text">
+          <p>{company.legalName} is a software company in Nepal. We make our own products and build software for other companies. Our portfolio management system is one of them, made around NEPSE, Meroshare and local broker bills from the start.</p>
+          <p>We believe in safety and robustness. Your requirements and changes are resolved quickly.</p>
+        </div>
+      </section>
+
+      <section id="contact" class="mist">
+        <div class="wrap block split">
+          <div><h2>Contact us</h2><p class="intro">Ask to see one of our products, or tell us how your company works today.</p></div>
+          <Contact />
+        </div>
+      </section>
+    </main>
+
+    <footer class="dark deep">
+      <div class="wrap">
+        <div><p class="logo"><Logo /></p><p class="about">Business software, designed and built in Nepal.</p></div>
+        <nav aria-label="Footer">{links.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+        <p class="legal">© {new Date().getFullYear()} {company.legalName}</p>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>(".menu");
+      menu?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.open = false; });
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && menu?.open) { menu.open = false; menu.querySelector("summary")?.focus(); } });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: fixed; left: 12px; top: 10px; z-index: 50; transform: translateY(-90px); }
+  .skip:focus { transform: none; }
+  header { position: sticky; top: 0; z-index: 30; background: var(--deep); color: #fff; border-bottom: 1px solid #20364b; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 66px; }
+  .logo { display: flex; align-items: center; gap: 11px; min-height: 46px; font-size: 17px; font-weight: 550; letter-spacing: -0.012em; line-height: 1.1; text-decoration: none; }
+  .wide-nav { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+  .wide-nav a:not(.btn) { display: flex; align-items: center; min-height: 44px; padding-inline: 13px; color: #c3d0dc; text-decoration: none; }
+  .wide-nav a:not(.btn):hover { color: #fff; }
+  .wide-nav .btn { min-height: 44px; margin-left: 10px; padding-inline: 18px; }
+  .menu { display: none; }
+  main { outline: none; }
+
+  .hero { background: radial-gradient(90% 120% at 82% 30%, #1a3d5c 0%, #102a43 42%, var(--deep) 100%); color: #fff; overflow: hidden; }
+  .hero > .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; min-height: min(720px, calc(100svh - 66px)); padding-block: 40px 56px; }
+  .hero p { max-width: 41ch; margin-top: 22px; font-size: 19px; line-height: 1.55; color: #c3d0dc; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .lead { position: relative; z-index: 1; }
+  .model { margin-right: calc(max(0px, (100vw - 1240px) / 2) * -0.75 - 60px); margin-left: -20px; }
+
+  .block { padding-block: clamp(60px, 7.5vw, 108px); }
+  .mist { background: var(--mist); }
+  .deep { background: var(--deep); color: #fff; }
+  .intro { max-width: 40ch; margin-top: 14px; color: var(--soft); }
+  .long { max-width: 64ch; font-size: 19px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 44px; margin-top: 40px; }
+  .grid div { padding-block: 22px 26px; border-top: 1px solid #ced7de; }
+  .grid dt { font-size: 18px; font-weight: 550; letter-spacing: -0.012em; }
+  .grid dd { margin-top: 6px; font-size: 16px; line-height: 1.55; color: var(--soft); }
+  .deep .grid div { border-color: #2b4359; }
+  .deep .grid dd { color: #b3c3d1; }
+  .split { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 32px 76px; align-items: start; }
+  .text { max-width: 62ch; font-size: 19px; line-height: 1.6; }
+  .text p + p { margin-top: 18px; }
+
+  footer { border-top: 1px solid #20364b; }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 24px 48px; padding-block: 44px 30px; }
+  footer .about { margin-top: 4px; color: #a9bac9; font-size: 16px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  footer nav a { display: flex; align-items: center; min-height: 46px; color: #c3d0dc; font-size: 16px; text-decoration: none; }
+  footer nav a:hover { color: #fff; }
+  .legal { flex-basis: 100%; padding-top: 22px; border-top: 1px solid #20364b; font-size: 15px; color: #a9bac9; }
+
+  @media (max-width: 1000px) {
+    .hero > .wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; padding-block: 48px 40px; }
+    .model { margin: 0 -14px; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+  }
+  @media (max-width: 720px) {
+    .wide-nav { display: none; }
+    .menu { display: block; position: relative; }
+    .menu summary { display: flex; align-items: center; min-height: 44px; padding-inline: 16px; border: 1px solid #4b647b; border-radius: 6px; font-size: 16px; font-weight: 550; list-style: none; cursor: pointer; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu nav { position: absolute; right: 0; top: 54px; display: grid; width: min(270px, 80vw); padding: 8px 0; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 20px 50px -12px rgb(5 16 28 / 0.6); }
+    .menu nav a { display: flex; align-items: center; min-height: 50px; padding-inline: 20px; text-decoration: none; }
+    .menu nav a:hover { background: var(--mist); }
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

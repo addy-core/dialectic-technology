@@ -1,0 +1,9 @@
+node_modules
+dist
+out
+.astro
+.env*
+!.env.example
+.netlify
+.node
+dialectic-website.zip

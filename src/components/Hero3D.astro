@@ -1,0 +1,31 @@
+<div id="hero3d" class="hero3d" data-app="/screens/app.webp" data-bill="/screens/broker-bill.webp" data-value="/screens/valuation.webp">
+  <img src="/stills/hero.webp" alt="Screens from the product: a list of bonus shares and dividends, a broker bill being checked, and a portfolio value broken down" width="1500" height="1210" fetchpriority="high" />
+</div>
+<script>
+  const box = document.getElementById("hero3d");
+
+  /** Phones on data saving, reduced motion or without a graphics chip keep the still picture. */
+  function able() {
+    if (new URLSearchParams(location.search).has("step")) return true;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|software|basic render/i.test(name);
+  }
+
+  if (box && able()) {
+    const still = () => { delete box.dataset["live"]; };
+    const load = () => import("../scene/hero").then((m) => m.start(box, () => { box.dataset["live"] = ""; }, still)).catch(still);
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 });
+    else setTimeout(load, 300);
+  }
+</script>
+<style>
+  .hero3d { position: relative; aspect-ratio: 1.24; width: 100%; }
+  .hero3d > img, .hero3d > :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .hero3d[data-live] > img { visibility: hidden; }
+</style>
